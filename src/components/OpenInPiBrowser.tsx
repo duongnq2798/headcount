@@ -13,7 +13,9 @@ export function OpenInPiBrowser({ reason, onClose }: { reason: string | null; on
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const [copied, setCopied] = useState(false);
-  const link = `${appUrl()}${pathname}`;
+  // Built only while the sheet is open (client-side), so the server render and
+  // hydration never disagree about the origin.
+  const link = reason ? `${appUrl()}${pathname}` : "";
 
   useEffect(() => {
     const d = ref.current;
