@@ -55,6 +55,12 @@ npm test
 
 ## Deploy
 
+Live at https://headcount-two-inky.vercel.app (Vercel, Singapore region). Pushes to `master` deploy to production; other branches get preview deployments.
+
+On Vercel, `vercel.json` schedules the cron and `npm run vercel-build` migrates before building. Production and Preview each have their own Neon database (`headcount-db` and `headcount-preview-db`), so previews never read or write live data. Previews also run on Pi Testnet.
+
+Elsewhere:
+
 1. Provision Postgres and set the environment variables in `.env.example`.
 2. Build with `npm run build` and apply migrations with `npm run db:migrate`.
 3. Schedule `GET /api/cron/tick` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It announces closed polls and repairs interrupted payments.

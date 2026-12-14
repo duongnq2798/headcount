@@ -3,12 +3,10 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
-// On Vercel, only production builds migrate: preview builds share the database
-// and must never change its schema ahead of production.
-if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
-  console.log(`Skipping migrations on ${process.env.VERCEL_ENV} build`);
-  process.exit(0);
-}
+// On Vercel, production and preview builds each migrate their own database:
+// the Neon integration connects headcount-db to Production only and
+// headcount-preview-db to Preview only, so a preview can never touch live data.
+console.log(`Migrating ${process.env.VERCEL_ENV ?? "local"} database`);
 // Prefer a direct connection for DDL; poolers can interfere with migration transactions.
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!url) {
