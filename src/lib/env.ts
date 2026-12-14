@@ -25,7 +25,10 @@ const sessionSecret = process.env.SESSION_SECRET ?? (isProd ? "" : "dev-only-ses
 if (sessionSecret.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters");
 
 if (isProd && !piMock && !process.env.PI_API_KEY) {
-  throw new Error("PI_API_KEY is required in production");
+  // Reading, sign-in and voting work without it; payments and notifications
+  // fail with a clear 502 until it is set. The Developer Portal only issues the
+  // key after the app's URL exists, so the site must be able to start first.
+  console.warn("[env] PI_API_KEY is not set: payments and notifications are disabled");
 }
 
 export const env = {
@@ -39,7 +42,10 @@ export const env = {
   sessionSecret,
   databaseUrl: process.env.DATABASE_URL ?? "",
   pgliteDir: process.env.PGLITE_DIR ?? ".data/pglite",
-  appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  appUrl: (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+  ).replace(/\/$/, ""),
   pollFeePi: num("POLL_FEE_PI", 0.5),
   boostFeePi: num("BOOST_FEE_PI", 2),
   boostHours: num("BOOST_HOURS", 24),

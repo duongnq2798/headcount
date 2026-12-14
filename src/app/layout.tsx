@@ -4,16 +4,16 @@ import Link from "next/link";
 import "./globals.css";
 import { PiProvider } from "@/components/PiProvider";
 import { Header } from "@/components/Header";
+import { env } from "@/lib/env";
 
 // Two families, three voices: Archivo at expanded width proclaims, Archivo at
 // normal width runs the interface, JetBrains Mono counts (numbers, handles, ids).
 const sans = Archivo({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-sans", axes: ["wdth"], display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-mono", display: "swap" });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(appUrl),
+  metadataBase: new URL(env.appUrl),
   title: { default: "Headcount — polls where every vote is a real person", template: "%s · Headcount" },
   description: "Ask a question and get an answer from real people. Each Pi account gets one vote, and results stay sealed until you vote.",
   openGraph: { siteName: "Headcount", type: "website" },
